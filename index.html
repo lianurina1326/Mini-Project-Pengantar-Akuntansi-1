@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruang Jurnal Penyesuaian - Pengantar Akuntansi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@600;700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/aframe@1.5.0/dist/aframe-master.min.js"></script>
+<style>
+:root{--paper:#eef2e6;--ink:#17242b;--line:#b9c4aa;--green:#2f6b4f;--rust:#b4472c;--panel:#fbfcf7;--deep:#14232b}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:'Public Sans',system-ui,sans-serif;color:var(--ink);background:var(--deep);display:grid;grid-template-columns:1fr 420px;height:100vh}
+#sc{position:relative;min-height:0}
+#sc a-scene{position:absolute;inset:0}
+#hint{position:absolute;left:16px;bottom:16px;right:16px;color:#dfe8d6;font-size:13px;pointer-events:none;text-shadow:0 1px 3px #000}
+aside{background:var(--paper);overflow:auto;padding:20px;border-left:4px solid var(--green)}
+h1{font-family:Spectral,serif;font-size:24px;margin:0 0 4px;line-height:1.15}
+h2{font-family:Spectral,serif;font-size:20px;margin:0 0 6px}
+.sub{margin:0 0 14px;font-size:14px;color:#4b5a4f}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:12px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tabs button{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--line);background:var(--panel);border-radius:4px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
+label{display:block;font-size:13px;margin:8px 0 2px;font-weight:500}
+input,textarea,select{width:100%;font:inherit;font-size:14px;padding:7px 8px;border:1px solid var(--line);border-radius:4px;background:#fff}
+button.act{font:inherit;font-weight:600;font-size:14px;padding:8px 12px;border:0;border-radius:4px;background:var(--green);color:#fff;cursor:pointer;margin-top:8px}
+button.alt{background:#fff;color:var(--green);border:1px solid var(--green)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #e3a008;outline-offset:1px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+th{font-weight:600;font-size:12px;color:#4b5a4f}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kr td:first-child{padding-left:22px}
+.d{color:var(--green);font-weight:600}.k{color:var(--rust);font-weight:600}
+.formula{font-size:13px;background:#e4ead6;padding:8px;border-radius:4px;margin-top:8px}
+#chat{max-height:240px;overflow:auto;font-size:14px;margin-bottom:8px}
+#chat p{margin:0 0 8px;white-space:pre-wrap}
+#chat .u{color:#4b5a4f;font-style:italic}
+details summary{cursor:pointer;font-weight:600;font-size:14px}
+@media(max-width:820px){body{grid-template-columns:1fr;grid-template-rows:42vh 1fr}aside{border-left:0;border-top:4px solid var(--green)}}
+</style>
+</head>
+<body>
+<div id="sc">
+<a-scene embedded renderer="colorManagement:true" cursor="rayOrigin:mouse" raycaster="objects:.hit" vr-mode-ui="enabled:true">
+  <a-sky color="#14232b"></a-sky>
+  <a-circle rotation="-90 0 0" radius="9" color="#1d3a33"></a-circle>
+  <a-ring rotation="-90 0 0" position="0 0.01 0" radius-inner="4.3" radius-outer="4.35" color="#8fb59b"></a-ring>
+  <a-text value="Pilih satu stasiun" align="center" position="0 3.1 -3" width="6" color="#eef2e6"></a-text>
+  <a-text id="boardTitle" value="Akhir periode: 31 Desember" align="center" position="0 2.6 -3" width="4.5" color="#e3a008"></a-text>
+  <a-entity id="rig" position="0 0 0"><a-entity camera look-controls position="0 1.6 0"></a-entity></a-entity>
+  <a-entity laser-controls="hand:right" raycaster="objects:.hit"></a-entity>
+  <a-entity laser-controls="hand:left" raycaster="objects:.hit"></a-entity>
+</a-scene>
+<div id="hint">Seret untuk melihat sekeliling, klik objek untuk membuka kasus. Tombol kacamata VR di pojok kanan bawah (atau tombol AR jika perangkat mendukung).</div>
+</div>
+
+<aside>
+<h1>Ruang Jurnal Penyesuaian</h1>
+<p class="sub">Pengantar Akuntansi. Jelajahi enam jenis ayat jurnal penyesuaian di ruang 3D, ubah angkanya, lalu lihat jurnalnya berubah.</p>
+<div class="tabs" id="tabs" role="group" aria-label="Pilih kasus"></div>
+<div class="card" id="kasus"></div>
+
+<div class="card">
+<h2>Soal latihan</h2>
+<p class="sub" style="margin-bottom:8px">Soal mengikuti kasus yang sedang dibuka. Angkanya diacak setiap kali kamu minta soal baru.</p>
+<div id="soal"></div>
+<p class="sub" id="skor" style="margin:10px 0 0">Skor: 0 dari 0 soal benar</p>
+</div>
+
+<div class="card">
+<h2>Tutor AI</h2>
+<p class="sub" style="margin-bottom:8px">Tanyakan apa saja tentang kasus yang sedang dibuka, atau minta soal latihan. Ditenagai Claude, tanpa perlu API key.</p>
+<div id="chat" aria-live="polite"></div>
+<textarea id="q" rows="2" placeholder="Contoh: Mengapa akun Perlengkapan dikredit, bukan didebit?"></textarea>
+<button class="act" id="ask">Tanya tutor</button>
+<button class="act alt" id="quiz">Buat soal latihan</button>
+</div>
+</aside>
+
+<script>
+const rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
+const K=[
+{id:'perlengkapan',nama:'Perlengkapan',tipe:'Beban dibayar dimuka',warna:'#e3a008',geo:'box',
+ f:[['Perlengkapan dibeli',5000000],['Sisa perlengkapan (hasil hitung fisik)',1500000]],
+ hit:v=>v[0]-v[1],dr:'Beban Perlengkapan',kr:'Perlengkapan',
+ rumus:'Pemakaian = saldo awal perlengkapan - sisa fisik',
+ cerita:'Kas dipakai untuk membeli perlengkapan kantor. Saat dibeli dicatat sebagai aset. Di akhir periode, sebagian sudah terpakai dan harus diakui sebagai beban.'},
+{id:'sewa',nama:'Sewa dibayar dimuka',tipe:'Beban dibayar dimuka',warna:'#d98324',geo:'cylinder',
+ f:[['Sewa dibayar (total)',12000000],['Masa sewa (bulan)',12],['Bulan yang sudah berjalan',3]],
+ hit:v=>v[0]/v[1]*v[2],dr:'Beban Sewa',kr:'Sewa Dibayar Dimuka',
+ rumus:'Beban sewa = total sewa / masa sewa x bulan berjalan',
+ cerita:'Sewa 12 bulan dibayar tunai di muka pada 1 Oktober. Per 31 Desember, tiga bulan manfaatnya sudah dipakai.'},
+{id:'pendapatan-dimuka',nama:'Pendapatan diterima dimuka',tipe:'Pendapatan diterima dimuka',warna:'#3b8ea5',geo:'octahedron',
+ f:[['Uang diterima (total)',6000000],['Masa layanan (bulan)',12],['Bulan yang sudah dilayani',4]],
+ hit:v=>v[0]/v[1]*v[2],dr:'Pendapatan Diterima Dimuka',kr:'Pendapatan Jasa',
+ rumus:'Pendapatan terealisasi = total / masa layanan x bulan dilayani',
+ cerita:'Pelanggan membayar di muka untuk layanan 12 bulan. Saat uang diterima, perusahaan punya kewajiban (utang layanan). Seiring layanan diberikan, kewajiban itu menjadi pendapatan.'},
+{id:'beban-akrual',nama:'Gaji yang masih harus dibayar',tipe:'Beban akrual',warna:'#b4472c',geo:'cone',
+ f:[['Gaji per hari',400000],['Hari kerja belum dibayar',4]],
+ hit:v=>v[0]*v[1],dr:'Beban Gaji',kr:'Utang Gaji',
+ rumus:'Gaji terutang = gaji per hari x hari yang belum dibayar',
+ cerita:'Karyawan sudah bekerja 4 hari terakhir bulan ini, tetapi gajinya baru dibayar bulan depan. Bebannya sudah terjadi, jadi harus dicatat sekarang.'},
+{id:'pendapatan-akrual',nama:'Pendapatan yang masih harus diterima',tipe:'Pendapatan akrual',warna:'#5a9e6f',geo:'dodecahedron',
+ f:[['Jasa per bulan',2500000],['Bulan jasa sudah diberikan, belum ditagih',2]],
+ hit:v=>v[0]*v[1],dr:'Piutang Pendapatan',kr:'Pendapatan Jasa',
+ rumus:'Pendapatan akrual = tarif jasa x periode yang belum ditagih',
+ cerita:'Perusahaan sudah menyelesaikan jasa untuk klien, namun belum membuat tagihan. Pendapatan sudah menjadi hak perusahaan, jadi diakui walau kas belum masuk.'},
+{id:'penyusutan',nama:'Penyusutan peralatan',tipe:'Penyusutan aset tetap',warna:'#7a5aa6',geo:'torus',
+ f:[['Harga perolehan',48000000],['Nilai residu',6000000],['Umur manfaat (tahun)',5],['Bulan dipakai tahun ini',12]],
+ hit:v=>(v[0]-v[1])/v[2]*v[3]/12,dr:'Beban Penyusutan Peralatan',kr:'Akumulasi Penyusutan Peralatan',
+ rumus:'Penyusutan = (harga perolehan - residu) / umur x bulan/12 (garis lurus)',
+ cerita:'Peralatan tidak langsung dikurangi nilainya. Kredit dicatat ke akun pembanding (kontra aset) bernama Akumulasi Penyusutan, supaya harga perolehan tetap terlihat.'}
+];
+let cur=0;
+const ent={};
+
+/* ---------- Adegan 3D ---------- */
+const scene=document.querySelector('a-scene');
+function build(){
+  K.forEach((c,i)=>{
+    const ang=(-75+i*30)*Math.PI/180, r=4;
+    const x=Math.sin(ang)*r, z=-Math.cos(ang)*r;
+    const g=document.createElement('a-entity');
+    g.setAttribute('position',`${x} 0 ${z}`);
+    g.setAttribute('rotation',`0 ${-ang*180/Math.PI} 0`);
+    const ped=document.createElement('a-cylinder');
+    ped.setAttribute('radius','0.6');ped.setAttribute('height','0.7');ped.setAttribute('color','#2a4a44');
+    ped.setAttribute('position','0 0.35 0');
+    const o=document.createElement('a-'+c.geo);
+    const s=c.geo==='box'?'width:0.7;height:0.7;depth:0.7':c.geo==='torus'?'radius:0.35;radius-tubular:0.1':c.geo==='cone'?'radius-bottom:0.4;height:0.9':c.geo==='cylinder'?'radius:0.35;height:0.8':'radius:0.45';
+    o.setAttribute('geometry',(c.geo==='torus'?'primitive:torus;':'')+(['dodecahedron','octahedron'].includes(c.geo)?'primitive:'+c.geo+';':'')+s);
+    if(['box','cylinder','cone'].includes(c.geo)) o.removeAttribute('geometry'), o.setAttribute('geometry','primitive:'+c.geo+';'+s);
+    o.setAttribute('material',`color:${c.warna};metalness:0.2;roughness:0.5`);
+    o.setAttribute('position','0 1.35 0');
+    o.setAttribute('class','hit');
+    o.setAttribute('animation','property:rotation;to:0 360 0;loop:true;dur:9000;easing:linear');
+    o.addEventListener('click',()=>pilih(i));
+    o.addEventListener('mouseenter',()=>o.setAttribute('scale','1.25 1.25 1.25'));
+    o.addEventListener('mouseleave',()=>o.setAttribute('scale',i===cur?'1.15 1.15 1.15':'1 1 1'));
+    const t=document.createElement('a-text');
+    t.setAttribute('value',c.nama);t.setAttribute('align','center');t.setAttribute('width','2.6');
+    t.setAttribute('position','0 2.35 0');t.setAttribute('color','#eef2e6');
+    const t2=document.createElement('a-text');
+    t2.setAttribute('value',c.tipe);t2.setAttribute('align','center');t2.setAttribute('width','2');
+    t2.setAttribute('position','0 2.1 0');t2.setAttribute('color',c.warna);
+    g.append(ped,o,t,t2);scene.appendChild(g);ent[i]=o;
+  });
+}
+if(scene.hasLoaded)build();else scene.addEventListener('loaded',build);
+
+/* ---------- Panel kasus ---------- */
+const tabs=document.getElementById('tabs');
+K.forEach((c,i)=>{const b=document.createElement('button');b.textContent=c.nama;b.onclick=()=>pilih(i);tabs.appendChild(b)});
+function pilih(i){
+  cur=i;
+  [...tabs.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+  Object.entries(ent).forEach(([j,o])=>o.setAttribute('scale',+j===i?'1.15 1.15 1.15':'1 1 1'));
+  const c=K[i];
+  const el=document.getElementById('kasus');
+  el.innerHTML='';
+  const h=document.createElement('h2');h.textContent=c.nama;
+  const tp=document.createElement('p');tp.className='sub';tp.textContent=c.tipe;
+  const st=document.createElement('p');st.style.fontSize='14px';st.textContent=c.cerita;
+  el.append(h,tp,st);
+  c.f.forEach(([l,v],k)=>{
+    const lb=document.createElement('label');lb.textContent=l;lb.htmlFor='f'+k;
+    const inp=document.createElement('input');inp.type='number';inp.min='0';inp.id='f'+k;inp.value=v;
+    inp.oninput=hitung;el.append(lb,inp);
+  });
+  const out=document.createElement('div');out.id='out';el.append(out);
+  hitung();
+  document.getElementById('boardTitle').setAttribute('value',c.nama+': '+c.tipe);
+  if(window.soalBaru)soalBaru();
+}
+function hitung(){
+  const c=K[cur];
+  const v=c.f.map((_,k)=>parseFloat(document.getElementById('f'+k).value)||0);
+  const a=Math.max(0,c.hit(v));
+  const o=document.getElementById('out');
+  o.innerHTML=`<table><thead><tr><th>31 Des, Jurnal penyesuaian</th><th>Debit</th><th>Kredit</th></tr></thead><tbody>
+  <tr><td class="d"></td><td class="n"></td><td></td></tr>
+  <tr class="kr"><td class="k"></td><td></td><td class="n"></td></tr></tbody></table><div class="formula"></div>`;
+  const tr=o.querySelectorAll('tr');
+  tr[1].children[0].textContent=c.dr;tr[1].children[1].textContent=rp(a);
+  tr[2].children[0].textContent=c.kr;tr[2].children[2].textContent=rp(a);
+  o.querySelector('.formula').textContent='Rumus: '+c.rumus;
+}
+pilih(0);
+
+/* ---------- Soal latihan ---------- */
+var S=null,soal=null,skor={b:0,t:0};
+const rn=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pk=a=>a[rn(0,a.length-1)];
+S=[
+{g:()=>{const b=rn(3,8)*1000000;return[b,b-rn(1,Math.floor(b/500000)-1)*500000]},t:v=>`Perusahaan membeli perlengkapan kantor sebesar ${rp(v[0])}. Pada 31 Desember, hasil hitung fisik menunjukkan sisa perlengkapan ${rp(v[1])}. Susun jurnal penyesuaiannya.`},
+{g:()=>[12*rn(5,15)*100000,12,rn(2,9)],t:v=>`Perusahaan membayar sewa gedung untuk ${v[1]} bulan sebesar ${rp(v[0])} secara tunai di muka. Hingga 31 Desember, ${v[2]} bulan masa sewa sudah berjalan. Susun jurnal penyesuaiannya.`},
+{g:()=>[12*rn(3,10)*100000,12,rn(2,9)],t:v=>`Pelanggan membayar ${rp(v[0])} di muka untuk layanan selama ${v[1]} bulan, dan sudah dicatat sebagai Pendapatan Diterima Dimuka. Hingga 31 Desember, layanan sudah diberikan selama ${v[2]} bulan. Susun jurnal penyesuaiannya.`},
+{g:()=>[rn(6,12)*50000,rn(2,6)],t:v=>`Gaji karyawan ${rp(v[0])} per hari. Pada 31 Desember, ${v[1]} hari kerja terakhir belum dibayar dan baru dibayar bulan depan. Susun jurnal penyesuaiannya.`},
+{g:()=>[rn(3,8)*500000,rn(1,3)],t:v=>`Perusahaan memberi jasa konsultasi dengan tarif ${rp(v[0])} per bulan. Sampai 31 Desember, jasa ${v[1]} bulan sudah selesai tetapi belum ditagih dan belum dicatat. Susun jurnal penyesuaiannya.`},
+{g:()=>{const a=pk([36,48,60,72])*1000000;return[a,a/12,pk([4,5,6]),12]},t:v=>`Peralatan dibeli seharga ${rp(v[0])} dengan nilai residu ${rp(v[1])} dan umur manfaat ${v[2]} tahun. Peralatan dipakai penuh ${v[3]} bulan pada tahun ini. Hitung penyusutan dengan metode garis lurus dan susun jurnal penyesuaiannya.`}
+];
+const AK=[...new Set([...K.flatMap(c=>[c.dr,c.kr]),'Kas','Beban Listrik','Modal Pemilik'])].sort();
+function soalBaru(){
+  if(!S)return;
+  const v=S[cur].g();
+  soal={v,ans:Math.round(Math.max(0,K[cur].hit(v))),done:false};
+  const el=document.getElementById('soal');el.innerHTML='';
+  const p=document.createElement('p');p.style.fontSize='14px';p.textContent=S[cur].t(v);el.append(p);
+  const mk=(id,lab)=>{const l=document.createElement('label');l.htmlFor=id;l.textContent=lab;const s=document.createElement('select');s.id=id;s.add(new Option('Pilih akun',''));AK.forEach(a=>s.add(new Option(a,a)));el.append(l,s)};
+  mk('sd','Akun yang didebit');mk('sk','Akun yang dikredit');
+  const ln=document.createElement('label');ln.htmlFor='sn';ln.textContent='Nominal jurnal (Rp)';
+  const ni=document.createElement('input');ni.type='number';ni.id='sn';ni.min='0';el.append(ln,ni);
+  const b1=document.createElement('button');b1.className='act';b1.textContent='Periksa jawaban';
+  const b2=document.createElement('button');b2.className='act alt';b2.style.marginLeft='6px';b2.textContent='Soal baru';
+  const hs=document.createElement('div');hs.id='sh';hs.setAttribute('aria-live','polite');hs.style.cssText='margin-top:10px;font-size:14px;white-space:pre-wrap';
+  b1.onclick=periksa;b2.onclick=soalBaru;el.append(b1,b2,hs);
+}
+function periksa(){
+  const hs=document.getElementById('sh');
+  const d=document.getElementById('sd').value,k=document.getElementById('sk').value,n=document.getElementById('sn').value;
+  if(!d||!k||n===''){hs.style.color='var(--rust)';hs.textContent='Lengkapi akun debit, akun kredit, dan nominal dulu.';return}
+  const c=K[cur];
+  const o1=d===c.dr,o2=k===c.kr,o3=Math.abs(parseFloat(n)-soal.ans)<=1;
+  const benar=o1&&o2&&o3;
+  if(!soal.done){soal.done=true;skor.t++;if(benar)skor.b++;document.getElementById('skor').textContent=`Skor: ${skor.b} dari ${skor.t} soal benar`}
+  hs.style.color=benar?'var(--green)':'var(--rust)';
+  hs.textContent=(benar?'Benar. ':'Belum tepat. ')+`Debit: ${o1?'benar':'salah'}. Kredit: ${o2?'benar':'salah'}. Nominal: ${o3?'benar':'salah'}.\nJawaban: debit ${c.dr} ${rp(soal.ans)}, kredit ${c.kr} ${rp(soal.ans)}.\nRumus: ${c.rumus}.`;
+}
+soalBaru();
+
+/* ---------- Tutor AI (Generative AI) ---------- */
+const chat=document.getElementById('chat');
+let riwayat=[];
+function bubble(t,cls){const p=document.createElement('p');p.textContent=t;if(cls)p.className=cls;chat.appendChild(p);chat.scrollTop=chat.scrollHeight;return p}
+async function tanya(teks){
+  const c=K[cur];
+  const v=c.f.map((f,k)=>f[0]+': '+(document.getElementById('f'+k).value)).join('; ');
+  const sys=`Kamu adalah tutor Pengantar Akuntansi untuk mahasiswa semester awal. Materi: jurnal penyesuaian. Jawab dalam bahasa Indonesia yang sederhana, singkat (maksimal 150 kata), beri contoh angka bila perlu, dan pakai metode tanya balik (Socratic) bila mahasiswa tampak keliru. Jangan langsung memberi semua jawaban pada soal latihan; beri petunjuk dahulu. Konteks kasus yang sedang dibuka mahasiswa: ${c.nama} (${c.tipe}). ${c.cerita} Data: ${v}. Jurnal: debit ${c.dr}, kredit ${c.kr}.`;
+  const w=bubble('Tutor sedang menulis...');
+  let sample=null;
+  try{sample=await claude.use('sample')}catch(e){}
+  if(!sample){w.textContent='Tutor AI tidak tersedia di tampilan ini.';return}
+  riwayat.push({role:'user',content:teks});
+  const msgs=[{role:'user',content:sys+'\n\nPercakapan sejauh ini sudah dimulai; lanjutkan sebagai tutor.'},{role:'assistant',content:'Baik, saya siap menjadi tutor.'},...riwayat];
+  try{
+    const r=await sample(msgs,{cache:false,onText:({text})=>{w.textContent=text}});
+    riwayat.push({role:'assistant',content:r.text});
+    w.textContent=r.text;
+  }catch(e){riwayat.pop();w.textContent='Gagal menghubungi AI: '+(e.message||e.code||'kesalahan tidak diketahui')}
+}
+document.getElementById('ask').onclick=()=>{
+  const q=document.getElementById('q');const t=q.value.trim();if(!t)return;
+  bubble('Kamu: '+t,'u');q.value='';tanya(t)};
+document.getElementById('quiz').onclick=()=>{
+  const t='Buatkan satu soal latihan singkat dengan angka baru untuk kasus ini. Tampilkan soalnya saja, minta saya menulis jurnalnya, lalu tunggu jawaban saya.';
+  bubble('Kamu: minta soal latihan','u');tanya(t)};
+</script>
+</body>
+</html>
